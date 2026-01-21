@@ -1,0 +1,219 @@
+import { motion } from 'framer-motion';
+import { MapPin, Clock, Ticket, ChevronRight, Train, Bus, Car, Plane } from 'lucide-react';
+import { useLanguage } from '@/contexts/LanguageContext';
+
+interface ItineraryDayProps {
+  dayNumber: number;
+  date: string;
+  activities: Activity[];
+}
+
+interface Activity {
+  id: string;
+  name: string;
+  time: string;
+  duration: string;
+  image: string;
+  category: string;
+  ticketUrl?: string;
+}
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0 },
+};
+
+export function ItineraryDay({ dayNumber, date, activities }: ItineraryDayProps) {
+  const { t } = useLanguage();
+
+  return (
+    <motion.div
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+      className="space-y-4"
+    >
+      {/* Day header */}
+      <motion.div variants={itemVariants} className="flex items-center gap-3">
+        <div className="flex h-12 w-12 items-center justify-center rounded-full gradient-ocean text-primary-foreground font-bold">
+          {dayNumber}
+        </div>
+        <div>
+          <h3 className="text-lg font-bold text-foreground">
+            {t('day', { n: dayNumber })}
+          </h3>
+          <p className="text-sm text-muted-foreground">{date}</p>
+        </div>
+      </motion.div>
+
+      {/* Activities */}
+      <div className="space-y-3 pl-6 border-l-2 border-ocean-light ml-6">
+        {activities.map((activity, index) => (
+          <motion.div
+            key={activity.id}
+            variants={itemVariants}
+            className="relative"
+          >
+            {/* Timeline dot */}
+            <div className="absolute -left-[1.625rem] top-4 h-3 w-3 rounded-full bg-primary" />
+
+            <div className="rounded-2xl bg-card shadow-card overflow-hidden">
+              <div className="flex">
+                <img
+                  src={activity.image}
+                  alt={activity.name}
+                  className="h-24 w-24 object-cover"
+                />
+                <div className="flex-1 p-3">
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <Clock className="h-3 w-3" />
+                    <span>{activity.time}</span>
+                    <span>•</span>
+                    <span>{activity.duration}</span>
+                  </div>
+                  <h4 className="mt-1 font-semibold text-foreground">
+                    {activity.name}
+                  </h4>
+                  <span className="mt-1 inline-block rounded-full bg-ocean-light px-2 py-0.5 text-xs font-medium text-primary">
+                    {activity.category}
+                  </span>
+                </div>
+                {activity.ticketUrl && (
+                  <a
+                    href={activity.ticketUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center px-3 bg-coral-light text-coral hover:bg-coral hover:text-primary-foreground transition-colors"
+                  >
+                    <Ticket className="h-5 w-5" />
+                  </a>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </motion.div>
+  );
+}
+
+interface TransportCardProps {
+  from: string;
+  to: string;
+  options: TransportOption[];
+}
+
+interface TransportOption {
+  id: string;
+  type: 'train' | 'bus' | 'car' | 'plane';
+  duration: string;
+  price: string;
+  transfers: number;
+  label: string;
+}
+
+const transportIcons = {
+  train: Train,
+  bus: Bus,
+  car: Car,
+  plane: Plane,
+};
+
+export function TransportCard({ from, to, options }: TransportCardProps) {
+  const { t } = useLanguage();
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="rounded-2xl bg-card shadow-card p-4 space-y-4"
+    >
+      <div className="flex items-center gap-3">
+        <MapPin className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-2 text-sm">
+          <span className="font-medium text-foreground">{from}</span>
+          <ChevronRight className="h-4 w-4 text-muted-foreground" />
+          <span className="font-medium text-foreground">{to}</span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        {options.map((option) => {
+          const Icon = transportIcons[option.type];
+          return (
+            <button
+              key={option.id}
+              className="flex flex-col items-center gap-1 rounded-xl bg-secondary p-3 text-center hover:bg-secondary/80 transition-colors"
+            >
+              <Icon className="h-5 w-5 text-foreground" />
+              <span className="text-xs font-medium text-foreground">
+                {option.label}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {option.duration} · {option.price}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </motion.div>
+  );
+}
+
+interface HotelCardProps {
+  name: string;
+  image: string;
+  rating: number;
+  price: string;
+  bookingUrl: string;
+}
+
+export function HotelCard({ name, image, rating, price, bookingUrl }: HotelCardProps) {
+  const { t } = useLanguage();
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      className="rounded-2xl bg-card shadow-card overflow-hidden"
+    >
+      <img src={image} alt={name} className="h-32 w-full object-cover" />
+      <div className="p-4">
+        <h4 className="font-semibold text-foreground">{name}</h4>
+        <div className="mt-1 flex items-center gap-1">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <span
+              key={i}
+              className={`text-sm ${
+                i < rating ? 'text-sunset' : 'text-muted'
+              }`}
+            >
+              ★
+            </span>
+          ))}
+        </div>
+        <div className="mt-3 flex items-center justify-between">
+          <span className="text-lg font-bold text-gradient-ocean">{price}</span>
+          <a
+            href={bookingUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity"
+          >
+            {t('bookNow')}
+          </a>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
